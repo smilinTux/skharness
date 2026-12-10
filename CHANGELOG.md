@@ -9,6 +9,15 @@ dispatching `publish.yml` on `main`, which cuts the next patch tag itself.
 
 ## [Unreleased]
 
+- **`GRADER_MODEL` repointed to `qwen4-35b-heretic-chiap08`.** chiap08 moved to
+  Qwen4-35B-A3B Heretic on 2026-12-08 and the old pin
+  (`qwen3.8-27b-huihui-abliterated-q4_k_m`) only answered through transition
+  aliases that both gateways are about to drop. `check_grader_pin` now accepts a
+  skgateway node-pinned id (`<model>-<node>`) answered under the bare model name
+  the node reports, which is the same grader and not a failover; any other
+  mismatch still warns. The fleet map in the pin test is re-recorded live
+  (nor :18780, chi :18790, 2026-12-10).
+
 - Added `skharness.pi_startup`: bounded startup profiles for Pi sessions. The
   interactive profile keeps project instructions and uses on-demand (proxy) MCP;
   the worker profile is card scoped, loads no project-wide instruction files,

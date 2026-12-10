@@ -112,6 +112,27 @@ def test_grader_pin_warns_when_a_different_model_answered():
     assert "m-9" in c.detail
 
 
+def test_grader_pin_ok_for_a_node_pinned_id_answered_under_its_model_name():
+    """skgateway's `<model>-<node>` id is answered by the node under the bare
+    model name. Same weights, same grader: not a failover."""
+    c = doctor.check_grader_pin("qwen4-35b-heretic-chiap08", "http://gw:18780",
+                                probe=lambda *a: (200, "qwen4-35b-heretic", ""))
+    assert c.status == "ok", c.detail
+    assert "node-pinned" in c.detail
+
+
+def test_grader_pin_still_warns_for_anything_but_the_node_pinned_shape():
+    for pin, served in [
+        ("qwen4-35b-heretic-chiap08", "qwen3.8-27b"),        # a different model
+        ("qwen4-35b-heretic", "qwen4-35b-heretic-chiap08"),  # reversed
+        ("m-1", "m"),                                        # suffix is not a node name
+        ("qwen4-35b-heretic-chiap08", "qwen4-35b"),          # suffix is not one node name
+    ]:
+        c = doctor.check_grader_pin(pin, "http://gw:18780",
+                                    probe=lambda *a, s=served: (200, s, ""))
+        assert c.status == "warn", (pin, served, c.detail)
+
+
 def test_grader_pin_defaults_to_the_orchestrator_pin(monkeypatch):
     from skharness.autocode import orchestrator as orch
     seen = {}

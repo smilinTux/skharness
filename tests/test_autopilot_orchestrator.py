@@ -1222,19 +1222,27 @@ def test_the_requested_grader_model_is_recorded_as_provenance():
     assert orch.requested_grader_model(MagicMock()) == orch.GRADER_MODEL  # Mock is not a str
 
 
-#: What skgateway at http://localhost:18780 actually did on 2026-08-16, recorded
+#: What skgateway at http://localhost:18780 actually did on 2026-12-10, recorded
 #: by POSTing a one-token completion per id and reading back the HTTP status and
 #: the `model` the response named. Not a catalog listing: this fleet's catalog
 #: has advertised ids that 404, so only a response is evidence of serving.
+#: (First recorded 2026-08-16, when the ornith ids were already dead and the
+#: qwen3.8 27B answered under its own id.)
 #:
 #: Re-record it (same method) whenever GRADER_MODEL moves. An id missing from
 #: this map reads as dead on purpose, so a new pin cannot be adopted without
 #: someone observing the fleet serve it.
-FLEET_OBSERVED_2026_08_16 = {
+FLEET_OBSERVED_2026_12_10 = {
     "ornith-big":                            (404, ""),   # ornith-aeon.service, retired
     "ornith-1.0-35b":                        (404, ""),   # same weights, same retirement
-    "ornith-1.0-9b":                         (200, "ornith-1.0-9b"),
-    "qwen3.8-27b-huihui-abliterated-q4_k_m": (200, "qwen3.8-27b-huihui-abliterated-q4_k_m"),
+    "ornith-1.0-9b":                         (404, ""),   # gone since the 08-16 recording
+    # chiap08 moved to Qwen4 Heretic 2026-12-08; the old id now answers only
+    # through a transition alias, under the new model's name.
+    "qwen3.8-27b-huihui-abliterated-q4_k_m": (200, "qwen4-35b-heretic"),
+    # Node-pinned id: the node reports the bare model name. Same answer on chi :18790.
+    "qwen4-35b-heretic-chiap08":             (200, "qwen4-35b-heretic"),
+    # The bare id 502s a one-token probe (reasoning only, no visible content).
+    "qwen4-35b-heretic":                     (502, ""),
 }
 
 
@@ -1251,7 +1259,7 @@ def test_the_grader_pin_names_a_model_the_fleet_actually_serves():
     from skharness.autocode import doctor
 
     def replay(model, base_url, timeout):
-        status, served = FLEET_OBSERVED_2026_08_16.get(model, (404, ""))
+        status, served = FLEET_OBSERVED_2026_12_10.get(model, (404, ""))
         return status, served, "no such model"
     c = doctor.check_grader_pin(orch.GRADER_MODEL, "http://replay:18780", probe=replay)
     assert c.status == "ok", c.detail

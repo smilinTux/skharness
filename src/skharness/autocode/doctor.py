@@ -13,6 +13,8 @@ The subprocess/docker checks take an injectable runner so they stay unit-testabl
 """
 from __future__ import annotations
 
+import re
+
 import subprocess
 import time
 from dataclasses import dataclass
@@ -142,6 +144,25 @@ def _probe_grader(model: str, base_url: str, timeout: float):
         return None, "", f"{type(exc).__name__}: {exc}"
 
 
+#: A node name as the gateway suffixes it onto a node-pinned model id:
+#: letters, then at least one digit (``chiap08``, ``ziowk01``, ``chiap01``).
+_NODE_SUFFIX = re.compile(r"[a-z]+[0-9][a-z0-9]*")
+
+
+def _node_pinned_id_of(requested: str, served: str) -> bool:
+    """Is ``requested`` skgateway's node-pinned id for the model ``served``?
+
+    skgateway names a model pinned to one node ``<model>-<node>``
+    (``qwen4-35b-heretic-chiap08``) while the node's server reports the bare
+    ``<model>``. That reply is the pinned grader answering under its own
+    weights' name, not a failover. Only that exact shape counts: a different
+    model, or the bare id answered by a node-pinned one, still warns.
+    """
+    prefix = f"{served}-"
+    return (bool(served) and requested.startswith(prefix)
+            and bool(_NODE_SUFFIX.fullmatch(requested[len(prefix):])))
+
+
 def check_grader_pin(model: str | None = None, base_url: str | None = None,
                      *, probe=_probe_grader, timeout: float = 20.0) -> Check:
     """Does the PINNED grader model still exist on the gateway we would ask?
@@ -186,6 +207,10 @@ def check_grader_pin(model: str | None = None, base_url: str | None = None,
                        "grade already stamped with it names nothing",
                      fix="repoint orchestrator.GRADER_MODEL at a model the fleet "
                          "serves, and record the date you verified it beside the pin")
+    if served and served != model and _node_pinned_id_of(model, served):
+        return Check("grader-pin", "ok",
+                     f"{base_url} serves the pinned grader {model} (the node-pinned id "
+                     f"of {served}, which is the name the node itself reports)")
     if served and served != model:
         return Check("grader-pin", "warn",
                      f"asked for {model!r} and {served!r} answered: skgateway failed "

@@ -49,7 +49,16 @@ RUBRIC_VERSION: int = int(VOCABULARY.get("version", 1))
 #: because it is the larger sovereign model on Chef's own hardware, carries the
 #: 262144 context and 8192 output floor a grader working over a whole diff needs,
 #: and being abliterated will not refuse to grade a security-related change.
-GRADER_MODEL: str = "qwen3.8-27b-huihui-abliterated-q4_k_m"
+#:
+#: 2026-12-10: chiap08 moved to Qwen4-35B-A3B Heretic on 2026-12-08, and the
+#: old id only answered through a transition alias on both gateways (nor and
+#: chi), which the fleet is about to delete. Repointed to the node-pinned id of
+#: the model chiap08 now runs. Verified the same day on nor :18780 and chi
+#: :18790: a one-token POST returns 200 named ``qwen4-35b-heretic``. The plain
+#: ``qwen4-35b-heretic`` id 502s that probe (a one-token reply from this
+#: reasoning model has no visible content) and routes to other nodes, so it is
+#: not used.
+GRADER_MODEL: str = "qwen4-35b-heretic-chiap08"
 
 #: A MODEL ID IS NOT EVIDENCE OF SOVEREIGNTY, so no allowlist of model names
 #: lives here any more (card a43cac2e). The grader reads RAW card text and card
