@@ -498,6 +498,7 @@ httpx==0.28.1 \
     #   -r docker/sandbox/pi/test-requirements.in
     #   capauth
     #   mcp
+    #   skmemory
 httpx-sse==0.4.3 \
     --hash=sha256:0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc \
     --hash=sha256:9b1ed0127459a66014aec3c56bebd93da3c1bc8bb6618c8082039a44889a755d
@@ -525,9 +526,9 @@ markdown-it-py==4.2.0 \
     --hash=sha256:04a21681d6fbb623de53f6f364d352309d4094dd4194040a10fd51833e418d49 \
     --hash=sha256:9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a
     # via rich
-mcp==1.29.0 \
-    --hash=sha256:52d01f334de1868cc3bb2d6604931126a67631f99a6c5d3b82ba47290315ec36 \
-    --hash=sha256:f5a075bb611f23d6f4d080c6a1699fa62772eebc562ba9e66b306ddde1c755f7
+mcp==1.30.0 \
+    --hash=sha256:445414625fce5c295faa505bb11bacece661ab6f4028d57c935db57820b7a3e4 \
+    --hash=sha256:666edb5009503e1047c9d60346a756f94b261f05cc2625f23d41c728ffc484d0
     # via
     #   skcapstone
     #   skmemory
@@ -980,9 +981,9 @@ skcoord==0.1.16 \
     # via
     #   -r docker/sandbox/pi/test-requirements.in
     #   skcapstone
-skmemory==0.11.17 \
-    --hash=sha256:56552922d5f598bb0f90754461e97c604b325c6bda4b63e024423ecb46dcb6a9 \
-    --hash=sha256:697e374406a65986d01320d7141ff7fe6b02e34e30120a4d52fccaa77102f4bc
+skmemory==0.11.191 \
+    --hash=sha256:0581c41f55f159ded70ff83aa77287ad003178d7ae3a1632ac95c901bf3d55dd \
+    --hash=sha256:1b00564ced3c4eaabb7ab37227eb97d9d8168fbabf14e446ff95a6f4a615d2ee
     # via skcapstone
 skskills==0.1.1 \
     --hash=sha256:27310f766131e3cfd5807b94fa69afc52c82f5a9082731df9f6d804f638d2fbc \
